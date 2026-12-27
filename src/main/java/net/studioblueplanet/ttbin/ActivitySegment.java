@@ -196,7 +196,11 @@ public class ActivitySegment
         int cycles=0;
         for (ActivityRecord rec : records)
         {
-            cycles+=rec.getCycles();
+            // Records without a GPS fix (heart rate only) have no cycle count
+            if (rec.getCycles()!=ActivityRecord.INVALID)
+            {
+                cycles+=rec.getCycles();
+            }
         }
         return cycles;
     }
