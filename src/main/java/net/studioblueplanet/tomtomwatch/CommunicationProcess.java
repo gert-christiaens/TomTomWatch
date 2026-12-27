@@ -414,6 +414,23 @@ public class CommunicationProcess implements ProgressListener
         thread.start();
     }
 
+    /**
+     * Uploads a GPX or TCX file to Strava, on its own thread.
+     * @param data The file content
+     * @param dataType "gpx" or "tcx"
+     * @param title Title for the Strava activity; null/empty lets Strava choose
+     * @param sportType Strava sport_type to set; null/empty leaves it to Strava
+     */
+    public void requestStravaFileUpload(final byte[] data, final String dataType, final String title, final String sportType)
+    {
+        Thread thread=new Thread(() ->
+        {
+            theView.setStatus("Uploading file to Strava...\n");
+            sendToStrava(data, dataType, title, sportType);
+        }, "StravaUpload");
+        thread.start();
+    }
+
 
     /**
      * Get the ActivityData based on the index in the array
@@ -1310,12 +1327,30 @@ public class CommunicationProcess implements ProgressListener
             writer.writeTrackToFile(stringWriter, activity, appName);
             byte[]          fileData        =stringWriter.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
-            // Description is left empty; appName remains only the file-creator tag
+            // Map the TomTom activity type to a Strava sport
+            String sportType=StravaSportMapper.getInstance().toSportType(activity.getActivityDescription());
+            sendToStrava(fileData, dataType, title, sportType);
+        }
+        catch (Exception e)
+        {
+            theView.appendStatus("Strava upload failed\n");
+            theView.showErrorDialogWithLinks("Strava upload failed unexpectedly:\n"+e.toString());
+            DebugLogger.error("Strava upload unexpected error: "+e.toString());
+        }
+    }
+
+    /**
+     * Uploads a rendered activity, sets its sport type (best effort) and
+     * reports the result to the user.
+     */
+    private void sendToStrava(byte[] fileData, String dataType, String title, String sportType)
+    {
+        try
+        {
+            // Description is left empty
             long activityId=stravaClient.uploadActivity(fileData, dataType, title, "",
                                                         (message) -> theView.appendStatus(message));
 
-            // Map the TomTom activity type to a Strava sport and set it (best effort)
-            String sportType=StravaSportMapper.getInstance().toSportType(activity.getActivityDescription());
             if (sportType!=null && !sportType.isEmpty())
             {
                 try
