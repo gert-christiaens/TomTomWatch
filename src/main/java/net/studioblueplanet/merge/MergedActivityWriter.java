@@ -47,6 +47,10 @@ public final class MergedActivityWriter
         lap.setAttribute("StartTime", time(recording.start()));
         add(lap, "TotalTimeSeconds", String.valueOf(recording.end()-recording.start()));
         add(lap, "DistanceMeters", decimal(recording.totalDistance==null ? 0 : recording.totalDistance, 1));
+        if (recording.maximumSpeed!=null)
+        {
+            add(lap, "MaximumSpeed", decimal(recording.maximumSpeed, 2));
+        }
         add(lap, "Calories", String.valueOf(recording.calories==null ? 0 : recording.calories));
         IntSummaryStatistics heartRate=statistics(recording, sample -> sample.heartRate);
         if (heartRate.getCount()>0)
@@ -55,6 +59,10 @@ public final class MergedActivityWriter
             add(add(lap, "MaximumHeartRateBpm"), "Value", String.valueOf(heartRate.getMax()));
         }
         add(lap, "Intensity", "Active");
+        if (recording.averageCadence!=null)
+        {
+            add(lap, "Cadence", String.valueOf(Math.min(254, recording.averageCadence)));
+        }
         add(lap, "TriggerMethod", "Manual");
 
         Element track=add(lap, "Track");
@@ -96,11 +104,25 @@ public final class MergedActivityWriter
             add(lap, "Notes", recording.notes);
         }
         IntSummaryStatistics power=statistics(recording, sample -> sample.power);
-        if (power.getCount()>0)
+        if (power.getCount()>0 || recording.averageSpeed!=null || recording.maxCadence!=null)
         {
             Element lx=addNs(add(lap, "Extensions"), ACTIVITY_NS, "LX");
-            add(lx, "AvgWatts", String.valueOf(Math.round(power.getAverage())));
-            add(lx, "MaxWatts", String.valueOf(power.getMax()));
+            if (recording.averageSpeed!=null)
+            {
+                add(lx, "AvgSpeed", decimal(recording.averageSpeed, 2));
+            }
+            if (recording.maxCadence!=null)
+            {
+                add(lx, "MaxBikeCadence", String.valueOf(Math.min(254, recording.maxCadence)));
+            }
+            if (power.getCount()>0)
+            {
+                // The device's own figures see peaks between the stored points
+                double average=recording.averagePower!=null ? recording.averagePower : power.getAverage();
+                int    maximum=recording.maxPower!=null ? recording.maxPower : power.getMax();
+                add(lx, "AvgWatts", String.valueOf(Math.round(average)));
+                add(lx, "MaxWatts", String.valueOf(maximum));
+            }
         }
         return serialize(document);
     }

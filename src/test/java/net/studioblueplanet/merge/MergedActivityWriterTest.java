@@ -89,6 +89,41 @@ public class MergedActivityWriterTest
                              "<Cadence>", "<Extensions>", "<Watts>");
     }
 
+    @Test
+    public void writesLapSummariesInSchemaOrder() throws IOException
+    {
+        Recording recording=recording();
+        recording.maximumSpeed=10.9;
+        recording.averageSpeed=8.9;
+        recording.averageCadence=67;
+        recording.maxCadence=78;
+
+        byte[] content=MergedActivityWriter.toTcx(recording, "test");
+
+        String tcx=new String(content, StandardCharsets.UTF_8);
+        assertInOrder(tcx, "<DistanceMeters>", "<MaximumSpeed>", "<Calories>", "<Intensity>", "<Cadence>",
+                           "<TriggerMethod>", "<Track>", "<AvgSpeed>", "<MaxBikeCadence>", "<AvgWatts>", "<MaxWatts>");
+        Recording result=reread(content, "laps.tcx");
+        assertEquals(10.9, result.maximumSpeed, 0.001);
+        assertEquals(8.9, result.averageSpeed, 0.001);
+        assertEquals(Integer.valueOf(67), result.averageCadence);
+        assertEquals(Integer.valueOf(78), result.maxCadence);
+    }
+
+    @Test
+    public void keepsThePowerSummaryTheDeviceReported() throws IOException
+    {
+        // Points every few seconds miss the peaks the device measured
+        Recording recording=recording();
+        recording.averagePower=155.0;
+        recording.maxPower=242;
+
+        String tcx=new String(MergedActivityWriter.toTcx(recording, "test"), StandardCharsets.UTF_8);
+
+        assertTrue(tcx, tcx.contains("<AvgWatts>155</AvgWatts>"));
+        assertTrue(tcx, tcx.contains("<MaxWatts>242</MaxWatts>"));
+    }
+
     private static void assertInOrder(String text, String... parts)
     {
         int previous=-1;

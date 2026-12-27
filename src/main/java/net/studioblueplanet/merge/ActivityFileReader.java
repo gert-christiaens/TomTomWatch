@@ -162,8 +162,9 @@ public final class ActivityFileReader
         Map<Long, Sample>   samples=new TreeMap<>();
         double              distance=0;
         int                 calories=0;
-        double              wattSeconds=0;
-        double              seconds=0;
+        LapAverage          watts=new LapAverage();
+        LapAverage          speed=new LapAverage();
+        LapAverage          cadence=new LapAverage();
 
         String sport=activity.getAttribute("Sport");
         recording.sport=sport.isEmpty() ? null : sport;
@@ -174,15 +175,14 @@ public final class ActivityFileReader
             Double lapDistance=number(child(lap, "DistanceMeters"));
             Double lapCalories=number(child(lap, "Calories"));
             Double lapSeconds =number(child(lap, "TotalTimeSeconds"));
-            Double lapWatts   =number(descendant(lap, "AvgWatts"));
             distance+=lapDistance==null ? 0 : lapDistance;
             calories+=lapCalories==null ? 0 : lapCalories.intValue();
-            if (lapWatts!=null)
-            {
-                double weight=lapSeconds==null || lapSeconds<=0 ? 1 : lapSeconds;
-                wattSeconds+=lapWatts*weight;
-                seconds    +=weight;
-            }
+            watts.add(number(descendant(lap, "AvgWatts")), lapSeconds);
+            speed.add(number(descendant(lap, "AvgSpeed")), lapSeconds);
+            cadence.add(number(child(lap, "Cadence")), lapSeconds);
+            recording.maximumSpeed  =highest(recording.maximumSpeed, number(child(lap, "MaximumSpeed")));
+            recording.maxPower      =highest(recording.maxPower, whole(descendant(lap, "MaxWatts")));
+            recording.maxCadence    =highest(recording.maxCadence, whole(descendant(lap, "MaxBikeCadence")));
             if (recording.notes==null)
             {
                 recording.notes=text(child(lap, "Notes"));
@@ -220,8 +220,37 @@ public final class ActivityFileReader
 
         recording.totalDistance=distance>0 ? distance : null;
         recording.calories     =calories>0 ? calories : null;
-        recording.averagePower =seconds>0 ? wattSeconds/seconds : null;
+        recording.averagePower =watts.value();
+        recording.averageSpeed =speed.value();
+        recording.averageCadence=cadence.value()==null ? null : (int)Math.round(cadence.value());
         return recording;
+    }
+
+    /** Average over laps, weighted by their duration */
+    private static final class LapAverage
+    {
+        private double  total;
+        private double  seconds;
+
+        void add(Double value, Double lapSeconds)
+        {
+            if (value!=null)
+            {
+                double weight=lapSeconds==null || lapSeconds<=0 ? 1 : lapSeconds;
+                total   +=value*weight;
+                seconds +=weight;
+            }
+        }
+
+        Double value()
+        {
+            return seconds>0 ? total/seconds : null;
+        }
+    }
+
+    private static <T extends Comparable<T>> T highest(T current, T candidate)
+    {
+        return current==null || (candidate!=null && candidate.compareTo(current)>0) ? candidate : current;
     }
 
     private static void addIfNotEmpty(List<Recording> recordings, Recording recording)

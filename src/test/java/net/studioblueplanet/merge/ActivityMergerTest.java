@@ -123,6 +123,97 @@ public class ActivityMergerTest
         assertSame(ride, selection.second);
     }
 
+    private static final String SEVERAL ="More than one time shift fits";
+    private static final String UNUSUAL ="same workout";
+    private static final String CLOCK   ="times of the main file";
+
+    private static ActivityMerger.Selection prepare(Recording main, Recording second)
+    {
+        return ActivityMerger.prepare(Collections.singletonList(main), Collections.singletonList(second));
+    }
+
+    @Test
+    public void proposesTheSmallestShiftAndSaysWhenSeveralFit()
+    {
+        // The watch stopped early. The bike's clock is one hour ahead, but two hours covers even more
+        Recording watch=recording(T, T+3000, 1, time -> heartRate(time, 120));
+        Recording bike =recording(T+HOUR+290, T+HOUR+6590, 10, time -> power(time, 150));
+
+        ActivityMerger.Selection selection=prepare(watch, bike);
+
+        assertEquals(-HOUR, selection.shiftSeconds);
+        String notes=String.join(" ", selection.notes);
+        assertTrue(notes, notes.contains(SEVERAL));
+        assertTrue(notes, notes.contains("-2:00:00"));
+    }
+
+    @Test
+    public void saysWhenNoShiftAndAShiftBothFit()
+    {
+        // The watch only caught the last part, so it falls inside the bike file either way
+        Recording watch=recording(T+4190, T+6590, 1, time -> heartRate(time, 120));
+        Recording bike =recording(T+HOUR+290, T+HOUR+6590, 10, time -> power(time, 150));
+
+        ActivityMerger.Selection selection=prepare(watch, bike);
+
+        assertEquals(0, selection.shiftSeconds);
+        String notes=String.join(" ", selection.notes);
+        assertTrue(notes, notes.contains(SEVERAL));
+        assertTrue(notes, notes.contains("-1:00:00"));
+    }
+
+    @Test
+    public void saysWhenTheShiftIsUnusuallyLarge()
+    {
+        Recording evening=recording(T, T+HOUR, 1, time -> heartRate(time, 120));
+        Recording morning=recording(T+11*HOUR, T+12*HOUR, 10, time -> power(time, 150));
+
+        ActivityMerger.Selection selection=prepare(evening, morning);
+
+        assertEquals(-11*HOUR, selection.shiftSeconds);
+        String notes=String.join(" ", selection.notes);
+        assertTrue(notes, notes.contains(UNUSUAL));
+    }
+
+    @Test
+    public void saysWhichClockIsKeptWhenShifting()
+    {
+        Recording watch  =recording(T, T+6600, 1, time -> heartRate(time, 120));
+        Recording shifted=recording(T+HOUR+300, T+HOUR+6600, 10, time -> power(time, 150));
+        Recording agreed =recording(T+300, T+6600, 10, time -> power(time, 150));
+
+        String withShift   =String.join(" ", prepare(watch, shifted).notes);
+        String withoutShift=String.join(" ", prepare(watch, agreed).notes);
+
+        assertTrue(withShift, withShift.contains(CLOCK));
+        assertFalse(withShift, withShift.contains(SEVERAL));
+        assertFalse(withShift, withShift.contains(UNUSUAL));
+        assertFalse(withoutShift, withoutShift.contains(CLOCK));
+    }
+
+    @Test
+    public void takesLapSummariesFromMainElseSecond()
+    {
+        Recording watch=recording(T, T+20, 10, time -> heartRate(time, 120));
+        watch.maximumSpeed=5.0;
+        Recording bike=recording(T, T+20, 10, time -> power(time, 150));
+        bike.maximumSpeed=10.9;
+        bike.averageSpeed=8.9;
+        bike.averageCadence=67;
+        bike.maxCadence=78;
+        bike.averagePower=155.0;
+        bike.maxPower=242;
+
+        Recording merged=ActivityMerger.merge(watch, bike, 0);
+
+        assertEquals(5.0, merged.maximumSpeed, 0.001);
+        assertEquals(8.9, merged.averageSpeed, 0.001);
+        assertEquals(Integer.valueOf(67), merged.averageCadence);
+        assertEquals(Integer.valueOf(78), merged.maxCadence);
+        assertEquals(155.0, merged.averagePower, 0.001);
+        assertEquals(Integer.valueOf(242), merged.maxPower);
+    }
+
     @Test
     public void mainWinsSecondFillsGaps()
     {

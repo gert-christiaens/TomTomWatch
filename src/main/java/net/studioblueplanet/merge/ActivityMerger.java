@@ -7,6 +7,8 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
@@ -15,6 +17,7 @@ import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Merges two recordings of the same workout. The main recording wins where
@@ -23,6 +26,7 @@ import java.util.regex.Pattern;
 public final class ActivityMerger
 {
     private static final int        MAX_SHIFT_HOURS     =14;
+    private static final long       USUAL_SHIFT         =2*3600;
     private static final double     AGREEING_METRES     =250;
     private static final int        MIN_COMMON_SECONDS  =5;
     private static final double     COVERAGE            =0.9;
@@ -84,48 +88,45 @@ public final class ActivityMerger
      */
     public static Long findShift(Recording main, Recording second)
     {
-        boolean positions=main.hasPositions() && second.hasPositions();
-        if (positions)
-        {
-            Double metres=medianMetresApart(main, second, 0);
-            if (metres!=null && metres<AGREEING_METRES)
-            {
-                return 0L;
-            }
-        }
-        else if (coverage(main, second, 0)>=COVERAGE)
-        {
-            return 0L;
-        }
+        List<Long> shifts=fittingShifts(main, second);
+        return shifts.isEmpty() ? null : shifts.get(0);
+    }
 
-        Long    best=null;
-        double  bestScore=0;
-        for (int hours=1; hours<=MAX_SHIFT_HOURS; hours++)
+    /**
+     * Every whole hour shift that lines up the recordings, the one to propose
+     * first. No shift is preferred when it fits. Otherwise, with positions the
+     * closest tracks come first; without, the smallest shift, because a short
+     * recording fits several hours of a long one.
+     */
+    private static List<Long> fittingShifts(Recording main, Recording second)
+    {
+        boolean             positions   =main.hasPositions() && second.hasPositions();
+        List<Long>          shifts      =new ArrayList<>();
+        Map<Long, Double>   apart       =new HashMap<>();
+        for (int hours=0; hours<=MAX_SHIFT_HOURS; hours++)
         {
-            for (long shift : new long[] {-3600L*hours, 3600L*hours})
+            for (long shift : hours==0 ? new long[] {0} : new long[] {-3600L*hours, 3600L*hours})
             {
-                // Higher score is better; ties go to the smaller shift
-                double score=0;
                 if (positions)
                 {
                     Double metres=medianMetresApart(main, second, shift);
                     if (metres!=null && metres<AGREEING_METRES)
                     {
-                        score=AGREEING_METRES-metres;
+                        shifts.add(shift);
+                        apart.put(shift, metres);
                     }
                 }
                 else if (coverage(main, second, shift)>=COVERAGE)
                 {
-                    score=coverage(main, second, shift);
-                }
-                if (score>bestScore)
-                {
-                    best        =shift;
-                    bestScore   =score;
+                    shifts.add(shift);
                 }
             }
         }
-        return best;
+        if (positions)
+        {
+            shifts.sort(Comparator.comparingDouble(shift -> shift==0 ? -1 : apart.get(shift)));
+        }
+        return shifts;
     }
 
     /**
@@ -199,6 +200,18 @@ public final class ActivityMerger
         if (bestShift!=0)
         {
             selection.notes.add("The clock of the second file is shifted by "+formatShift(bestShift)+".");
+            selection.notes.add("The merged file keeps the times of the main file; if those are wrong, swap the two files.");
+        }
+        List<Long> shifts=fittingShifts(bestMain, bestSecond);
+        if (shifts.size()>1)
+        {
+            selection.notes.add("More than one time shift fits ("
+                                +shifts.stream().map(ActivityMerger::formatShift).collect(Collectors.joining(", "))
+                                +"). Check that the proposed one is right.");
+        }
+        if (Math.abs(bestShift)>USUAL_SHIFT)
+        {
+            selection.notes.add("A shift of more than 2 hours is unusual. Check that both files are of the same workout.");
         }
         if (overlapSeconds(bestMain, bestSecond, bestShift)<0)
         {
@@ -253,6 +266,12 @@ public final class ActivityMerger
         merged.sport    =main.sport==null || (main.sport.equals("Other") && second.sport!=null) ? second.sport : main.sport;
         merged.notes    =main.notes!=null ? main.notes : second.notes;
         merged.calories =main.calories!=null ? main.calories : second.calories;
+        merged.maximumSpeed     =main.maximumSpeed!=null ? main.maximumSpeed : second.maximumSpeed;
+        merged.averageSpeed     =main.averageSpeed!=null ? main.averageSpeed : second.averageSpeed;
+        merged.averageCadence   =main.averageCadence!=null ? main.averageCadence : second.averageCadence;
+        merged.maxCadence       =main.maxCadence!=null ? main.maxCadence : second.maxCadence;
+        merged.averagePower     =main.averagePower!=null ? main.averagePower : second.averagePower;
+        merged.maxPower         =main.maxPower!=null ? main.maxPower : second.maxPower;
         addDistance(merged, main, second, shiftSeconds);
         return merged;
     }

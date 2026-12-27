@@ -32,10 +32,13 @@ Menu bar: `File | Tools | Device | ...`, with `Tools → Merge…`. Works withou
   - Both files have positions: keep 0 if they agree (median distance under 250 m at matching times), else the hour that agrees.
   - Otherwise: keep 0 if at least 90% of the shorter recording is covered, else the hour that covers at least 90%.
   - Nothing fits: keep 0 and warn.
+  - Several shifts fit: propose 0 if it fits, else the closest tracks, or without positions the smallest shift, and list them all.
+  - A shift of more than 2 hours: say so, the files may be of different workouts.
+  - The merged file keeps the main file's times; say so when a shift is applied.
 - **Timeline:** every timestamp (whole seconds) of either file.
 - **Value at a time:** the main file's value if it has one (interpolated between its samples), else the second file's. No interpolation across a gap longer than twice that file's usual sample step (at least 5 s).
 - **Distance:** with positions, recomputed from the merged positions. Without, taken per point if a file has it, else the recorded total spread evenly over that recording's time.
-- **Totals:** calories and notes from the main file, else the second.
+- **Totals:** calories, notes and the device's lap summaries (average and maximum power, average and maximum speed, average and maximum cadence) from the main file, else the second.
 
 ## Output
 TCX or GPX, chosen in the save dialog. TCX is the default when there is power or there are no positions. GPX is not offered without positions. Points without a position are left out of GPX. GPX carries heart rate and cadence in `gpxtpx:TrackPointExtension` and power in `<power>`.

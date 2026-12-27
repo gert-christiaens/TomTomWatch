@@ -46,7 +46,7 @@ public class ActivityFileReaderTest
             +"<Extensions><TPX xmlns=\"http://www.garmin.com/xmlschemas/ActivityExtension/v2\"><Watts>150</Watts></TPX></Extensions></Trackpoint>"
             +"<Trackpoint><Time>2026-01-01T10:00:10Z</Time><HeartRateBpm><Value>120</Value></HeartRateBpm></Trackpoint>"
             +"</Track><Notes>A ride</Notes>"
-            +"<Extensions><LX xmlns=\"http://www.garmin.com/xmlschemas/ActivityExtension/v2\"><AvgWatts>155</AvgWatts></LX></Extensions>"
+            +"<Extensions><LX xmlns=\"http://www.garmin.com/xmlschemas/ActivityExtension/v2\"><AvgWatts>155</AvgWatts><MaxWatts>242</MaxWatts></LX></Extensions>"
             +"</Lap></Activity>"
             +"<Activity Sport=\"Running\"><Id>2026-01-02T10:00:00Z</Id><Lap StartTime=\"2026-01-02T10:00:00Z\"><Track>"
             +"<Trackpoint><Time>2026-01-02T10:00:00Z</Time></Trackpoint>"
@@ -62,6 +62,7 @@ public class ActivityFileReaderTest
         assertEquals(Integer.valueOf(50), ride.calories);
         assertEquals(100.0, ride.totalDistance, 0.001);
         assertEquals(155.0, ride.averagePower, 0.001);
+        assertEquals(Integer.valueOf(242), ride.maxPower);
         assertEquals(2, ride.samples.size());
         assertEquals(at("2026-01-01T10:00:00Z"), ride.start());
         assertEquals(at("2026-01-01T10:00:10Z"), ride.end());
@@ -70,6 +71,29 @@ public class ActivityFileReaderTest
         assertEquals(Integer.valueOf(120), ride.samples.get(1).heartRate);
         assertNull(ride.samples.get(1).power);
         assertEquals("Running", recordings.get(1).sport);
+    }
+
+    @Test
+    public void readsLapSummaries() throws IOException
+    {
+        String lap="<Lap><TotalTimeSeconds>%s</TotalTimeSeconds><MaximumSpeed>%s</MaximumSpeed><Cadence>%s</Cadence>"
+            +"<Track><Trackpoint><Time>%s</Time><Cadence>90</Cadence></Trackpoint></Track>"
+            +"<Extensions><LX xmlns=\"http://www.garmin.com/xmlschemas/ActivityExtension/v2\">"
+            +"<AvgSpeed>%s</AvgSpeed><MaxBikeCadence>%s</MaxBikeCadence></LX></Extensions></Lap>";
+        String tcx="<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+            +"<TrainingCenterDatabase xmlns=\"http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2\"><Activities>"
+            +"<Activity Sport=\"Biking\"><Id>2026-01-01T10:00:00Z</Id>"
+            +String.format(lap, "100", "10.0", "61", "2026-01-01T10:00:00Z", "8.0", "75")
+            +String.format(lap, "300", "10.9", "69", "2026-01-01T10:01:40Z", "9.0", "78")
+            +"</Activity></Activities></TrainingCenterDatabase>";
+
+        Recording recording=ActivityFileReader.read(file("laps.tcx", tcx)).get(0);
+
+        assertEquals(10.9, recording.maximumSpeed, 0.001);
+        assertEquals(Integer.valueOf(67), recording.averageCadence);
+        assertEquals(8.75, recording.averageSpeed, 0.001);
+        assertEquals(Integer.valueOf(78), recording.maxCadence);
+        assertEquals("the point keeps its own cadence", Integer.valueOf(90), recording.samples.get(0).cadence);
     }
 
     @Test

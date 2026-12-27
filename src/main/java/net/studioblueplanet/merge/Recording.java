@@ -15,6 +15,11 @@ public class Recording
     public Integer              calories;
     public Double               totalDistance;  // metres, as reported by the device
     public Double               averagePower;   // watts, as reported by the device
+    public Integer              maxPower;       // watts, as reported by the device
+    public Double               maximumSpeed;   // metres per second, as reported by the device
+    public Double               averageSpeed;   // metres per second, as reported by the device
+    public Integer              averageCadence; // as reported by the device
+    public Integer              maxCadence;     // as reported by the device
 
     public boolean hasPositions()
     {

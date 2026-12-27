@@ -52,7 +52,7 @@ public class MergeDialog extends JDialog
     private final JTextField            mainField   =new JTextField(40);
     private final JTextField            secondField =new JTextField(40);
     private final JTextField            shiftField  =new JTextField(10);
-    private final JTextArea             notes       =new JTextArea(8, 40);
+    private final JTextArea             notes       =new JTextArea(10, 40);
     private final JCheckBox             uploadBox   =new JCheckBox("Upload to Strava");
     private final JTextField            titleField  =new JTextField(40);
     private final JComboBox<String>     sportBox    =new JComboBox<>(SPORTS);
@@ -84,7 +84,8 @@ public class MergeDialog extends JDialog
         notes.setWrapStyleWord(true);
         notes.setFont(titleField.getFont());    // the text area default is monospaced
         titleField.setToolTipText("Leave empty to let Strava choose the title");
-        notes.setText("Choose two recordings of the same workout. The main file wins where both have a value.");
+        notes.setText("Choose two recordings of the same workout. The main file wins where both have a value, "
+                      +"and the merged file keeps its times.");
 
         JPanel panel=new JPanel(new GridBagLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
