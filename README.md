@@ -25,7 +25,17 @@ When encountering problems don't forget to read the FAQ below.
 ## Strava upload
 The **Strava** button uploads the selected activity to your own Strava account. The first time, your browser opens so you can log in and authorize TomTomWatch.
 
-**User limit:** at the moment at most **10 users** can connect their Strava account to TomTomWatch. This is a limit set by Strava. Once it is reached, Strava does not let further accounts connect. All other features work without Strava.
+**User limit:** at the moment at most **10 users** can connect through the shared Strava connection that comes with TomTomWatch. This is a limit set by Strava. Once it is reached, Strava does not let further accounts connect. All other features work without Strava.
+
+### Using your own Strava connection
+If you have a Strava subscription, you can set up your own connection, so you do not depend on the shared one:
+
+1. Create an application at [strava.com/settings/api](https://www.strava.com/settings/api) and set *Authorization Callback Domain* to `localhost`.
+2. In `tomtomwatch.properties`, set `stravaClientId` and `stravaClientSecret` to the values of your application, and leave `stravaProxyUrl` and `stravaProxyKey` empty.
+3. If you connected to Strava before, delete `strava_tokens.properties`.
+4. Restart TomTomWatch and press the **Strava** button.
+
+Keep your client secret private.
 
 ## Building
 It uses Maven for building. Use a development environment like Netbeans or Eclipse.
