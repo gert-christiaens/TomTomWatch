@@ -1,7 +1,8 @@
 TOMTOMWATCH
 
 GETTING STARTED RIGHT AWAY
-1. Go to http://blog.studioblueplanet.net/?page_id=566, download the latest compiled version
+1. Download the latest compiled version from https://github.com/gert-christiaens/TomTomWatch/releases
+   (if none is listed there, see COMPILING AND RUNNING below)
 2. makeworkingdirs.bat
 3. java -jar TomTomWatch.jar
 
@@ -9,7 +10,12 @@ GETTING STARTED RIGHT AWAY
 INTRODUCTION
 TomTomWatch is a utility for downloading GPS logged tracks with the TomTom Adventurer 
 sports watch (the RUnner, SPark and Multisports should also be supported, though I did not test).
-See http://blog.studioblueplanet.net/?page_id=566 for more information
+
+This project started from the original TomTomWatch by Jörgen (scubajorgen),
+https://github.com/scubajorgen/TomTomWatch, and adds upload to Strava and TCX export for
+activities without GPS data. I don't currently have a webpage for it. The original
+author's blog, http://blog.studioblueplanet.net/?page_id=566, has background on the
+original program. Where this file says "I did not test", that is the original author.
 
 
 STRAVA UPLOAD
@@ -33,11 +39,11 @@ Keep your client secret private.
 
 
 COMPILING AND RUNNING
-1. Download the source from Github
+1. Download the source from https://github.com/gert-christiaens/TomTomWatch
 2. Use Maven to compile.
 3. Go to the target directory
 4. Run makeworkingdirs.bat or adapt tomtomwatch.properties
-5. Run the jar java -jar TomTomWatch-<x.y>.jar. <x.y> is the version, like 1.0
+5. Run the jar: java -jar TomTomWatch.jar
 
 
 TomTomWatch needs a number of working directories. These are defined in tomtomwatch.properties

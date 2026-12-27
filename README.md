@@ -3,7 +3,9 @@
 ## Introduction
 Tool for exporting GPS files from TomTom Sports Watches
 
-Homepage: http://blog.studioblueplanet.net/?page_id=566
+This project started from the original [TomTomWatch](https://github.com/scubajorgen/TomTomWatch) by Jörgen (scubajorgen), and adds upload to Strava and TCX export for activities without GPS data. I don't currently have a webpage for it. The original author's [blog](http://blog.studioblueplanet.net/?page_id=566) has background on the original program. Further down, "I" mostly refers to the original author.
+
+**Download:** compiled versions, when available, are on the [Releases page](https://github.com/gert-christiaens/TomTomWatch/releases) of this project. Otherwise build it from source, see [Building](#building).
 
 TomTomWatch is a tool for downloading GPS tracks from the TomTom Sports watches. It downloads the ttbin files and extracts the raw GPS data.
 I also offers track smoothing, when enabled.
@@ -56,7 +58,7 @@ Use the software at own risk. If not used properly, especially the debugging fea
 ## FAQ
 
 ### What do I need to run the software?
-You need a Java Runtime Environment or JRE to run the .jar file. Version 8 will do. Download at [java.com](https://www.java.com/download/ie_manual.jsp) or [OpenJDK](https://openjdk.org/). Read instructions on my [blog](https://blog.studioblueplanet.net/software/tomtomwatch).
+You need a Java Runtime Environment or JRE to run the .jar file. Version 8 will do. Download at [java.com](https://www.java.com/download/ie_manual.jsp) or [OpenJDK](https://openjdk.org/). The original author's [blog](https://blog.studioblueplanet.net/software/tomtomwatch) has instructions.
 
 ### What do I need for building the software?
 You need a Java SDK. Version 8. Download at [java.com](https://www.java.com/download/ie_manual.jsp) or [OpenJDK](https://openjdk.org/).
@@ -92,7 +94,7 @@ The watch synchronizes its time to the GPS satellites. So going outside and star
 
 ### There is no height value in the GPX files?
 TomTom watches do as far as I know not register heigth, apart from the Adventurer.
-TomTomWatch can add height to the GPX files by reading the height from a Google service based on the coordinate. See [my blog](https://blog.studioblueplanet.net/software/tomtomwatch).
+TomTomWatch can add height to the GPX files by reading the height from a Google service based on the coordinate. See the [original author's blog](https://blog.studioblueplanet.net/software/tomtomwatch).
 Set heightService=google and fill in the API key in heightServiceKey in the properties file tomtomwatch.properties.
 
 ### The Watch serial number is not shown?
