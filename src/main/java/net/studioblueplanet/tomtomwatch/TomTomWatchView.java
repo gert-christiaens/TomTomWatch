@@ -358,6 +358,8 @@ public class TomTomWatchView extends javax.swing.JFrame
         jMenuBar = new javax.swing.JMenuBar();
         jMenuFile = new javax.swing.JMenu();
         jMenuItemQuit = new javax.swing.JMenuItem();
+        jMenuTools = new javax.swing.JMenu();
+        jMenuItemMerge = new javax.swing.JMenuItem();
         jMenuDevice = new javax.swing.JMenu();
         jMenuItemListRoutes = new javax.swing.JMenuItem();
         jMenuItemSetName = new javax.swing.JMenuItem();
@@ -967,6 +969,20 @@ public class TomTomWatchView extends javax.swing.JFrame
 
         jMenuBar.add(jMenuFile);
 
+        jMenuTools.setText("Tools");
+
+        jMenuItemMerge.setText("Merge...");
+        jMenuItemMerge.addActionListener(new java.awt.event.ActionListener()
+        {
+            public void actionPerformed(java.awt.event.ActionEvent evt)
+            {
+                jMenuItemMergeActionPerformed(evt);
+            }
+        });
+        jMenuTools.add(jMenuItemMerge);
+
+        jMenuBar.add(jMenuTools);
+
         jMenuDevice.setText("Device");
 
         jMenuItemListRoutes.setText("List Routes");
@@ -1392,6 +1408,12 @@ public class TomTomWatchView extends javax.swing.JFrame
     {//GEN-HEADEREND:event_jRadioButtonMultiActionPerformed
         updateActivityInfo(true);
     }//GEN-LAST:event_jRadioButtonMultiActionPerformed
+
+    private void jMenuItemMergeActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jMenuItemMergeActionPerformed
+    {//GEN-HEADEREND:event_jMenuItemMergeActionPerformed
+        new net.studioblueplanet.merge.MergeDialog(this, (data, dataType, title, sportType) ->
+                communicationProcess.requestStravaFileUpload(data, dataType, title, sportType)).setVisible(true);
+    }//GEN-LAST:event_jMenuItemMergeActionPerformed
 
     private void jMenuItemQuitActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jMenuItemQuitActionPerformed
     {//GEN-HEADEREND:event_jMenuItemQuitActionPerformed
@@ -2874,6 +2896,8 @@ public class TomTomWatchView extends javax.swing.JFrame
     private javax.swing.JMenu jMenuDevice;
     private javax.swing.JMenuItem jMenuDownloadFile;
     private javax.swing.JMenu jMenuFile;
+    private javax.swing.JMenuItem jMenuItemMerge;
+    private javax.swing.JMenu jMenuTools;
     private javax.swing.JMenuItem jMenuItem1;
     private javax.swing.JMenuItem jMenuItem2;
     private javax.swing.JMenuItem jMenuItemAbout;
