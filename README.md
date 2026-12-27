@@ -22,6 +22,11 @@ The software requires a HD display size of a least **1920x1080 pixels**. It may 
 
 When encountering problems don't forget to read the FAQ below.
 
+## Strava upload
+The **Strava** button uploads the selected activity to your own Strava account. The first time, your browser opens so you can log in and authorize TomTomWatch.
+
+**User limit:** at the moment at most **10 users** can connect their Strava account to TomTomWatch. This is a limit set by Strava. Once it is reached, Strava does not let further accounts connect. All other features work without Strava.
+
 ## Building
 It uses Maven for building. Use a development environment like Netbeans or Eclipse.
 
