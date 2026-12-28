@@ -3,7 +3,7 @@
 ## Introduction
 Tool for exporting GPS files from TomTom Sports Watches
 
-This project started from the original [TomTomWatch](https://github.com/scubajorgen/TomTomWatch) by Jörgen (scubajorgen), and adds upload to Strava and TCX export for activities without GPS data. I don't currently have a webpage for it. The original author's [blog](http://blog.studioblueplanet.net/?page_id=566) has background on the original program. Further down, "I" mostly refers to the original author.
+This project started from the original [TomTomWatch](https://github.com/scubajorgen/TomTomWatch) by Jörgen (scubajorgen), and adds upload to Strava, TCX export for activities without GPS data and merging of two recordings. I don't currently have a webpage for it. The original author's [blog](http://blog.studioblueplanet.net/?page_id=566) has background on the original program. Further down, "I" mostly refers to the original author.
 
 **Download:** compiled versions, when available, are on the [Releases page](https://github.com/gert-christiaens/TomTomWatch/releases) of this project. Otherwise build it from source, see [Building](#building).
 
@@ -38,6 +38,20 @@ If you have a Strava subscription, you can set up your own connection, so you do
 4. Restart TomTomWatch and press the **Strava** button.
 
 Keep your client secret private.
+
+## Merging two recordings
+**Tools > Merge...** combines two GPX or TCX files of the same workout into one new file. No watch needs to be connected. For example:
+
+* your watch and your phone recorded the same outing, and the watch missed a part of it;
+* an indoor bike recorded power and your watch recorded heart rate.
+
+1. Choose the **Main file** and the **Second file**. Where both have a value the main file wins, and the merged file keeps the main file's times. If in doubt, use the watch file as main file.
+2. Check the **Time shift**. It is added to the times of the second file and is proposed in whole hours, for a device whose clock is an hour or more off. You can type another value (h:mm:ss). Do check it when the window says that more than one shift fits, for instance when one device recorded only a small part of the workout.
+3. Press **Merge and save...** and choose TCX or GPX. Use TCX for indoor rides: it keeps points without GPS, and the calories, notes and power figures. GPX needs GPS positions and leaves out points without one. Only GPX keeps the temperature.
+
+Tick **Upload to Strava** to upload the merged file right away. Strava may refuse it as a duplicate if one of the two originals is already there.
+
+Your original files are not changed. Extras that are not training data, such as waypoints, are not copied.
 
 ## Building
 It uses Maven for building. Use a development environment like Netbeans or Eclipse.

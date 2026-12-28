@@ -12,8 +12,8 @@ TomTomWatch is a utility for downloading GPS logged tracks with the TomTom Adven
 sports watch (the RUnner, SPark and Multisports should also be supported, though I did not test).
 
 This project started from the original TomTomWatch by Jörgen (scubajorgen),
-https://github.com/scubajorgen/TomTomWatch, and adds upload to Strava and TCX export for
-activities without GPS data. I don't currently have a webpage for it. The original
+https://github.com/scubajorgen/TomTomWatch, and adds upload to Strava, TCX export for
+activities without GPS data and merging of two recordings. I don't currently have a webpage for it. The original
 author's blog, http://blog.studioblueplanet.net/?page_id=566, has background on the
 original program. Where this file says "I did not test", that is the original author.
 
@@ -36,6 +36,26 @@ depend on the shared one:
 3. If you connected to Strava before, delete strava_tokens.properties.
 4. Restart TomTomWatch and press the Strava button.
 Keep your client secret private.
+
+
+MERGING TWO RECORDINGS
+Tools > Merge... combines two GPX or TCX files of the same workout into one new file.
+No watch needs to be connected. For example your watch missed a part of an outing that
+your phone did record, or an indoor bike recorded power and your watch heart rate.
+1. Choose the Main file and the Second file. Where both have a value the main file wins,
+   and the merged file keeps the main file's times. If in doubt, use the watch file as
+   main file.
+2. Check the Time shift. It is added to the times of the second file and is proposed in
+   whole hours, for a device whose clock is an hour or more off. You can type another
+   value (h:mm:ss). Do check it when the window says that more than one shift fits, for
+   instance when one device recorded only a small part of the workout.
+3. Press "Merge and save..." and choose TCX or GPX. Use TCX for indoor rides: it keeps
+   points without GPS, and the calories, notes and power figures. GPX needs GPS positions
+   and leaves out points without one. Only GPX keeps the temperature.
+Tick "Upload to Strava" to upload the merged file right away. Strava may refuse it as a
+duplicate if one of the two originals is already there.
+Your original files are not changed. Extras that are not training data, such as
+waypoints, are not copied.
 
 
 COMPILING AND RUNNING
